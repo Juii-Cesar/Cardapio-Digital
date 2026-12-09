@@ -18,13 +18,17 @@ export default function AdminCategorias() {
       setCategorias(res.data);
     } catch (error) { 
       console.error("Erro ao carregar categorias:", error);
-    } finally {
-      setLoading(false);
     }
   };
 
   useEffect(() => {
-    carregarCategorias();
+    const token = localStorage.getItem('adminToken'); 
+    const config = { headers: { Authorization: `Bearer ${token}` } };
+
+    axios.get(`${import.meta.env.VITE_API_URL}/api/categorias`, config)
+      .then((res) => setCategorias(res.data))
+      .catch((error) => console.error("Erro ao carregar categorias:", error))
+      .finally(() => setLoading(false));
   }, []);
 
   const iniciarEdicao = (cat) => {
@@ -118,7 +122,7 @@ export default function AdminCategorias() {
           </div>
           
           <div className="flex gap-2 h-[50px]">
-            <button type="submit" disabled={!nome} className="px-6 bg-shaday-red text-white rounded-xl font-bold hover:bg-red-700 transition-colors disabled:opacity-50">
+            <button type="submit" disabled={!nome} className="px-6 bg-shaday-red text-zinc-950 rounded-xl font-bold hover:bg-amber-400 transition-colors disabled:opacity-50">
               {editandoId ? 'Salvar' : 'Adicionar'}
             </button>
             {editandoId && (
@@ -152,7 +156,7 @@ export default function AdminCategorias() {
                   </button>
                   <button 
                     onClick={() => setModalExclusao({ isOpen: true, id: cat.id, nome: cat.nome })}
-                    className="p-1.5 bg-white/5 hover:bg-shaday-red text-white/70 hover:text-white rounded transition-colors border border-white/10 flex items-center justify-center"
+                    className="p-1.5 bg-white/5 hover:bg-shaday-red text-white/70 hover:text-zinc-950 rounded transition-colors border border-white/10 flex items-center justify-center"
                     title="Eliminar Categoria"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -183,7 +187,7 @@ export default function AdminCategorias() {
               <button onClick={() => setModalExclusao({ isOpen: false, id: null, nome: '' })} className="flex-1 py-3 rounded-xl font-bold text-white bg-white/5 hover:bg-white/10 transition-colors border border-white/10">
                 Cancelar
               </button>
-              <button onClick={confirmarExclusao} className="flex-1 py-3 rounded-xl font-bold text-white bg-shaday-red hover:bg-red-700 transition-colors">
+              <button onClick={confirmarExclusao} className="flex-1 py-3 rounded-xl font-bold text-zinc-950 bg-shaday-red hover:bg-amber-400 transition-colors">
                 Remover
               </button>
             </div>

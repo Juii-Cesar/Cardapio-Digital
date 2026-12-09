@@ -201,7 +201,7 @@ export default function Checkout() {
       </header>
 
       {!lojaAberta && (
-        <div className="bg-shaday-red text-white text-center py-2.5 px-4 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md">
+        <div className="bg-shaday-red text-zinc-950 text-center py-2.5 px-4 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md">
           Estamos fechados no momento.
         </div>
       )}
@@ -414,7 +414,7 @@ export default function Checkout() {
           </div>
           <div className="flex justify-between items-center mb-4">
             <span className="text-white font-medium">Total a Pagar</span>
-            <span className="text-white font-bold text-xl text-shaday-red">
+            <span className="font-bold text-xl text-shaday-red">
               R$ {totalGeral.toFixed(2).replace('.', ',')}
             </span>
           </div>
@@ -422,7 +422,7 @@ export default function Checkout() {
           <button 
             className={`w-full py-3.5 rounded-xl font-bold text-sm transition-all flex justify-center items-center gap-2 ${
               lojaAberta && isFormValid && formaPagamento && !isSubmitting
-                ? 'bg-shaday-red text-white hover:bg-red-700 active:scale-[0.98]' 
+                ? 'bg-shaday-red text-zinc-950 hover:bg-amber-400 active:scale-[0.98]' 
                 : 'bg-white/10 text-white/40 cursor-not-allowed'
             }`}
             disabled={!lojaAberta || !isFormValid || !formaPagamento || isSubmitting}

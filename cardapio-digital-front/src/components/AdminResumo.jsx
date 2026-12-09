@@ -146,7 +146,7 @@ export default function AdminResumo() {
                 <XAxis dataKey="dia" stroke="#ffffff50" fontSize={12} tickLine={false} axisLine={false} dy={10} />
                 <YAxis stroke="#ffffff50" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(val) => `R$ ${val}`} />
                 <Tooltip content={<CustomTooltip />} cursor={{ fill: '#ffffff05' }} />
-                <Bar dataKey="Total" fill="#ef4444" radius={[4, 4, 0, 0]} maxBarSize={40} />
+                <Bar dataKey="Total" fill="#F59E0B" radius={[4, 4, 0, 0]} maxBarSize={40} />
               </BarChart>
             </ResponsiveContainer>
           </div>

@@ -203,7 +203,7 @@ export default function AdminProdutos() {
               </div>
               
               <div className="flex gap-2 mt-6 h-[50px]">
-                <button type="submit" disabled={!nome || !preco} className="flex-1 bg-shaday-red text-white rounded-xl font-bold hover:bg-red-700 transition-colors disabled:opacity-50">
+                <button type="submit" disabled={!nome || !preco} className="flex-1 bg-shaday-red text-zinc-950 rounded-xl font-bold hover:bg-amber-400 transition-colors disabled:opacity-50">
                   {editandoId ? 'Salvar Alterações' : 'Adicionar Produto'}
                 </button>
                 {editandoId && (
@@ -263,7 +263,7 @@ export default function AdminProdutos() {
 
                       <button 
                         onClick={() => setModalExclusao({ isOpen: true, id: produto.id, nome: produto.nome })}
-                        className="p-1.5 bg-white/5 hover:bg-shaday-red text-white/70 hover:text-white rounded transition-colors border border-white/10 flex items-center justify-center"
+                        className="p-1.5 bg-white/5 hover:bg-shaday-red text-white/70 hover:text-zinc-950 rounded transition-colors border border-white/10 flex items-center justify-center"
                         title="Eliminar Produto"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -298,7 +298,7 @@ export default function AdminProdutos() {
               <button onClick={() => setModalExclusao({ isOpen: false, id: null, nome: '' })} className="flex-1 py-3 rounded-xl font-bold text-white bg-white/5 hover:bg-white/10 transition-colors border border-white/10">
                 Cancelar
               </button>
-              <button onClick={confirmarExclusao} className="flex-1 py-3 rounded-xl font-bold text-white bg-shaday-red hover:bg-red-700 transition-colors">
+              <button onClick={confirmarExclusao} className="flex-1 py-3 rounded-xl font-bold text-zinc-950 bg-shaday-red hover:bg-amber-400 transition-colors">
                 Remover
               </button>
             </div>

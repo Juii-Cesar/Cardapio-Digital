@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import logoImg from '../assets/logo.png';
 import { useCart } from '../contexts/CartContext';
 
@@ -13,25 +13,34 @@ export default function ProdutoModal({ produto, onClose }) {
   const [translateY, setTranslateY] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
 
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  const fecharModal = () => {
+    if (window.history.state === 'modal-produto') {
+      window.history.back();
+    }
+    onCloseRef.current();
+  };
+
   useEffect(() => {
     if (!produto) return;
 
-    window.history.pushState('modal-produto', '', window.location.pathname);
+    if (window.history.state !== 'modal-produto') {
+      window.history.pushState('modal-produto', '', window.location.pathname);
+    }
 
     const handlePopState = () => {
-      onClose();
+      onCloseRef.current();
     };
 
     window.addEventListener('popstate', handlePopState);
-
     return () => {
       window.removeEventListener('popstate', handlePopState);
-
-      if (window.history.state === 'modal-produto') {
-        window.history.back();
-      }
     };
-  }, [produto, onClose]);
+  }, [produto]);
 
   if (!produto) return null;
 
@@ -55,7 +64,7 @@ export default function ProdutoModal({ produto, onClose }) {
     };
 
     addToCart(itemCarrinho);
-    onClose();
+    fecharModal();
   };
 
   const handleTouchStart = (e) => {
@@ -78,7 +87,7 @@ export default function ProdutoModal({ produto, onClose }) {
     setIsDragging(false);
 
     if (translateY > 120) {
-      onClose();
+      fecharModal();
     } else {
       setTranslateY(0);
     }
@@ -86,7 +95,7 @@ export default function ProdutoModal({ produto, onClose }) {
 
   return (
     <div
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      onClick={(e) => { if (e.target === e.currentTarget) fecharModal(); }}
       className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4 transition-opacity"
     >
       <div
@@ -108,8 +117,8 @@ export default function ProdutoModal({ produto, onClose }) {
           </div>
 
           <button 
-            onClick={onClose}
-            className="absolute top-4 right-4 z-30 bg-black/50 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-shaday-red transition-colors"
+            onClick={fecharModal}
+            className="absolute top-4 right-4 z-30 bg-black/50 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-shaday-red hover:text-zinc-950 transition-colors"
           >
             ✕
           </button>
@@ -154,7 +163,7 @@ export default function ProdutoModal({ produto, onClose }) {
             <textarea
               value={observacao}
               onChange={(e) => setObservacao(e.target.value)}
-              placeholder="Ex: Mandar hashi, sem tarê, etc..."
+              placeholder="Ex: Ponto da carne ao ponto, maionese à parte, sem cebola..."
               className="w-full bg-shaday-card border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-shaday-red resize-none text-sm placeholder:text-white/20"
               rows="2"
             />
@@ -177,7 +186,7 @@ export default function ProdutoModal({ produto, onClose }) {
 
           <button 
             onClick={handleAdicionar}
-            className="flex-1 bg-shaday-red text-white h-12 rounded-lg font-bold flex items-center justify-between px-4 hover:bg-red-700 active:scale-[0.98] transition-all"
+            className="flex-1 bg-shaday-red text-zinc-950 h-12 rounded-lg font-bold flex items-center justify-between px-4 hover:bg-amber-400 active:scale-[0.98] transition-all"
           >
             <span>Adicionar</span>
             <span>R$ {precoTotal}</span>

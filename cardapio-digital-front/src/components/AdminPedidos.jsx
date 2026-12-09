@@ -41,7 +41,7 @@ export default function AdminPedidos() {
           audio.play().catch(e => console.log("O navegador bloqueou o áudio automático:", e));
           toast.success("NOVO PEDIDO!", {
             duration: 5000,
-            style: { border: '1px solid #ef4444', backgroundColor: '#121212', color: '#fff', fontWeight: 'bold' }
+            style: { border: '1px solid #F59E0B', backgroundColor: '#121212', color: '#fff', fontWeight: 'bold' }
           });
         }
         
@@ -58,9 +58,12 @@ export default function AdminPedidos() {
   }, []);
 
   useEffect(() => {
-    fetchPedidos();
+    const initialFetch = setTimeout(() => { fetchPedidos(); }, 0);
     const interval = setInterval(() => { fetchPedidos(); }, 10000);
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(initialFetch);
+      clearInterval(interval);
+    };
   }, [fetchPedidos]);
 
   const handleAvancarStatus = async (pedidoAtual) => {
@@ -96,7 +99,8 @@ export default function AdminPedidos() {
       setModalExclusao({ isOpen: false, id: null, nome: '' });
       fetchPedidos();
       toast.success("Pedido cancelado.");
-    } catch(e) {
+    } catch (error) {
+      console.error("Erro ao cancelar pedido:", error);
       toast.error("Erro ao cancelar pedido.");
     }
   };
@@ -118,7 +122,7 @@ export default function AdminPedidos() {
         </head>
         <body>
           <div class="center">
-            <h2>SUSHI SHADAY</h2>
+            <h2>BRASA & BURGERS</h2>
             <p style="margin:4px 0;">Pedido #${String(pedido.id_pedido).substring(0,6).toUpperCase()}</p>
             <p style="margin:4px 0;">Data: ${new Date(pedido.criado_em.includes('Z') ? pedido.criado_em : `${pedido.criado_em}Z`).toLocaleTimeString('pt-BR')}</p>
           </div>
@@ -192,7 +196,7 @@ export default function AdminPedidos() {
                 <div 
                   key={pedido.id_pedido} 
                   className={`border rounded-xl p-4 shadow-sm flex flex-col gap-3 transition-all animate-slide-up relative overflow-hidden ${
-                    isCancelado ? 'bg-[#180a0a] border-shaday-red/20 opacity-70' : 'bg-shaday-card border-white/10 hover:border-white/20'
+                    isCancelado ? 'bg-[#18140a] border-shaday-red/20 opacity-70' : 'bg-shaday-card border-white/10 hover:border-white/20'
                   }`}
                 >
                   <div className="flex justify-between items-start border-b border-white/5 pb-3">
@@ -285,7 +289,7 @@ export default function AdminPedidos() {
                       {(!isCancelado && statusFiltro !== 'Concluido') && (
                         <button 
                           onClick={() => handleAvancarStatus(pedido)} 
-                          className="text-[10px] uppercase tracking-wider font-bold text-white bg-white/10 hover:bg-shaday-red px-4 py-1.5 rounded-lg transition-colors flex-1 text-center flex justify-center items-center"
+                          className="text-[10px] uppercase tracking-wider font-bold text-white bg-white/10 hover:bg-shaday-red hover:text-zinc-950 px-4 py-1.5 rounded-lg transition-colors flex-1 text-center flex justify-center items-center"
                         >
                           Avançar ➔
                         </button>
@@ -332,7 +336,7 @@ export default function AdminPedidos() {
           </button>
           <button 
             onClick={fetchPedidos} 
-            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-shaday-red/20 text-shaday-red hover:bg-shaday-red hover:text-white px-4 py-2 rounded-xl text-sm font-bold transition-colors border border-shaday-red/30"
+            className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-shaday-red/20 text-shaday-red hover:bg-shaday-red hover:text-zinc-950 px-4 py-2 rounded-xl text-sm font-bold transition-colors border border-shaday-red/30"
           >
             {loading ? 'A carregar...' : '↻ Atualizar'}
           </button>
@@ -348,11 +352,11 @@ export default function AdminPedidos() {
               key={aba.id}
               onClick={() => setFiltroMobile(aba.id)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-xl whitespace-nowrap text-sm font-bold transition-colors border ${
-                filtroMobile === aba.id ? 'bg-shaday-red border-shaday-red text-white shadow-md' : 'bg-[#121212] border-white/5 text-shaday-muted hover:bg-white/5'
+                filtroMobile === aba.id ? 'bg-shaday-red border-shaday-red text-zinc-950 shadow-md' : 'bg-[#121212] border-white/5 text-shaday-muted hover:bg-white/5'
               }`}
             >
               {aba.label}
-              <span className={`px-2 py-0.5 rounded-full text-[10px] ${filtroMobile === aba.id ? 'bg-white/20 text-white' : 'bg-white/5 text-white/50'}`}>
+              <span className={`px-2 py-0.5 rounded-full text-[10px] ${filtroMobile === aba.id ? 'bg-zinc-950/20 text-zinc-950' : 'bg-white/5 text-white/50'}`}>
                 {quantidade}
               </span>
             </button>
@@ -382,7 +386,7 @@ export default function AdminPedidos() {
               <button onClick={() => setModalExclusao({ isOpen: false, id: null, nome: '' })} className="flex-1 py-3 rounded-xl font-bold text-white bg-white/5 hover:bg-white/10 transition-colors border border-white/10">
                 Voltar
               </button>
-              <button onClick={confirmarCancelamento} className="flex-1 py-3 rounded-xl font-bold text-white bg-shaday-red hover:bg-red-700 transition-colors">
+              <button onClick={confirmarCancelamento} className="flex-1 py-3 rounded-xl font-bold text-zinc-950 bg-shaday-red hover:bg-amber-400 transition-colors">
                 Cancelar Pedido
               </button>
             </div>

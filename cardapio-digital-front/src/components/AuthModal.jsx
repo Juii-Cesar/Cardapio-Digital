@@ -128,7 +128,7 @@ export default function AuthModal({ onClose, onSuccess }) {
           <div className="w-12 h-1.5 bg-white/20 rounded-full"></div>
         </div>
         
-        <button onClick={onClose} className="absolute top-4 right-4 bg-black/50 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-shaday-red transition-colors">
+        <button onClick={onClose} className="absolute top-4 right-4 bg-black/50 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-shaday-red hover:text-zinc-950 transition-colors">
           ✕
         </button>
 
@@ -150,7 +150,7 @@ export default function AuthModal({ onClose, onSuccess }) {
               <button type="button" onClick={() => { setView('forgot_tel'); setSenha(''); }} className="text-xs text-shaday-red mt-2 ml-1 font-medium hover:underline">Esqueci a minha palavra-passe</button>
             </div>
 
-            <button type="submit" disabled={loading} className="w-full bg-shaday-red text-white py-3.5 rounded-xl font-bold text-base hover:bg-red-700 transition-colors mt-2 disabled:opacity-50">
+            <button type="submit" disabled={loading} className="w-full bg-shaday-red text-zinc-950 py-3.5 rounded-xl font-bold text-base hover:bg-amber-400 transition-colors mt-2 disabled:opacity-50">
               {loading ? 'A carregar...' : 'Entrar'}
             </button>
 
@@ -202,7 +202,7 @@ export default function AuthModal({ onClose, onSuccess }) {
               </div>
             </div>
 
-            <button type="submit" disabled={loading} className="w-full bg-shaday-red text-white py-3.5 rounded-xl font-bold text-base hover:bg-red-700 transition-colors mt-2 disabled:opacity-50">
+            <button type="submit" disabled={loading} className="w-full bg-shaday-red text-zinc-950 py-3.5 rounded-xl font-bold text-base hover:bg-amber-400 transition-colors mt-2 disabled:opacity-50">
               {loading ? 'Criando...' : 'Concluir Registo'}
             </button>
 
@@ -224,7 +224,7 @@ export default function AuthModal({ onClose, onSuccess }) {
               <input type="tel" required value={tel} onChange={handlePhoneChange} placeholder="(00) 00000-0000" className="w-full bg-[#121212] border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-shaday-red" />
             </div>
 
-            <button type="submit" disabled={loading} className="w-full bg-shaday-red text-white py-3.5 rounded-xl font-bold text-base hover:bg-red-700 transition-colors mt-2 disabled:opacity-50">
+            <button type="submit" disabled={loading} className="w-full bg-shaday-red text-zinc-950 py-3.5 rounded-xl font-bold text-base hover:bg-amber-400 transition-colors mt-2 disabled:opacity-50">
               {loading ? 'A procurar...' : 'Continuar'}
             </button>
             <button type="button" onClick={() => setView('login')} className="text-center text-sm text-white/50 hover:text-white mt-2">Voltar ao Login</button>

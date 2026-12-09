@@ -33,9 +33,9 @@ export default function CartBar() {
         <button 
           onClick={() => !lojaAberta ? toast.error("A loja está fechada no momento.") : navigate('/checkout')}
           disabled={!lojaAberta}
-          className={`px-5 py-2.5 rounded-xl font-semibold text-sm transition-all shrink-0 ${
+          className={`px-5 py-2.5 rounded-xl font-bold text-sm transition-all shrink-0 ${
             lojaAberta 
-              ? 'bg-shaday-red text-white hover:bg-red-700 active:scale-[0.96]' 
+              ? 'bg-shaday-red text-zinc-950 hover:bg-amber-400 active:scale-[0.96]' 
               : 'bg-white/10 text-white/40 cursor-not-allowed'
           }`}
         >

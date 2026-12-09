@@ -77,7 +77,7 @@ export default function AdminDashboard() {
       <aside className="w-full md:w-64 bg-shaday-card border-b md:border-b-0 md:border-r border-white/5 p-4 flex flex-col shrink-0 relative z-10">
         
         <div className="flex items-center gap-3 px-2 mb-4 shrink-0">
-          <img src={logoImg} alt="Logo" className="h-10 w-auto object-contain" />
+          <img src={logoImg} alt="Logo Brasa & Burgers" className="h-10 w-auto object-contain" />
           <span className="font-bold text-lg">Gerência da Loja</span>
         </div>
         
@@ -95,18 +95,18 @@ export default function AdminDashboard() {
 
           <button 
             onClick={() => setAbaAtual('resumo')}
-            className={`text-left px-4 py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap shrink-0 h-[46px] md:h-auto flex items-center md:block ${abaAtual === 'resumo' ? 'bg-shaday-red text-white shadow-md' : 'text-shaday-muted hover:bg-white/5 hover:text-white'}`}
+            className={`text-left px-4 py-3 rounded-xl text-sm transition-all whitespace-nowrap shrink-0 h-[46px] md:h-auto flex items-center md:block ${abaAtual === 'resumo' ? 'bg-shaday-red text-zinc-950 font-bold shadow-md' : 'text-shaday-muted font-medium hover:bg-white/5 hover:text-white'}`}
           >
             Visão Geral
           </button>
 
           <button 
             onClick={() => setAbaAtual('pedidos')}
-            className={`text-left px-4 py-3 rounded-xl text-sm font-medium transition-all flex items-center justify-between gap-3 whitespace-nowrap shrink-0 h-[46px] md:h-auto ${abaAtual === 'pedidos' ? 'bg-shaday-red text-white shadow-md' : 'text-shaday-muted hover:bg-white/5 hover:text-white'}`}
+            className={`text-left px-4 py-3 rounded-xl text-sm transition-all flex items-center justify-between gap-3 whitespace-nowrap shrink-0 h-[46px] md:h-auto ${abaAtual === 'pedidos' ? 'bg-shaday-red text-zinc-950 font-bold shadow-md' : 'text-shaday-muted font-medium hover:bg-white/5 hover:text-white'}`}
           >
             <span>Pedidos</span>
             {pedidosPendentes > 0 && (
-              <span className={`flex items-center justify-center w-5 h-5 text-[10px] font-bold rounded-full ${abaAtual === 'pedidos' ? 'bg-white text-shaday-red' : 'bg-shaday-red text-white'}`}>
+              <span className={`flex items-center justify-center w-5 h-5 text-[10px] font-bold rounded-full ${abaAtual === 'pedidos' ? 'bg-zinc-950 text-shaday-red' : 'bg-shaday-red text-zinc-950'}`}>
                 {pedidosPendentes > 99 ? '99+' : pedidosPendentes}
               </span>
             )}
@@ -114,35 +114,35 @@ export default function AdminDashboard() {
           
           <button 
             onClick={() => setAbaAtual('taxas')}
-            className={`text-left px-4 py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap shrink-0 h-[46px] md:h-auto flex items-center md:block ${abaAtual === 'taxas' ? 'bg-shaday-red text-white shadow-md' : 'text-shaday-muted hover:bg-white/5 hover:text-white'}`}
+            className={`text-left px-4 py-3 rounded-xl text-sm transition-all whitespace-nowrap shrink-0 h-[46px] md:h-auto flex items-center md:block ${abaAtual === 'taxas' ? 'bg-shaday-red text-zinc-950 font-bold shadow-md' : 'text-shaday-muted font-medium hover:bg-white/5 hover:text-white'}`}
           >
             Entrega
           </button>
 
           <button 
             onClick={() => setAbaAtual('categorias')}
-            className={`text-left px-4 py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap shrink-0 h-[46px] md:h-auto flex items-center md:block ${abaAtual === 'categorias' ? 'bg-shaday-red text-white shadow-md' : 'text-shaday-muted hover:bg-white/5 hover:text-white'}`}
+            className={`text-left px-4 py-3 rounded-xl text-sm transition-all whitespace-nowrap shrink-0 h-[46px] md:h-auto flex items-center md:block ${abaAtual === 'categorias' ? 'bg-shaday-red text-zinc-950 font-bold shadow-md' : 'text-shaday-muted font-medium hover:bg-white/5 hover:text-white'}`}
           >
             Categorias
           </button>
 
           <button 
             onClick={() => setAbaAtual('produtos')}
-            className={`text-left px-4 py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap shrink-0 h-[46px] md:h-auto flex items-center md:block ${abaAtual === 'produtos' ? 'bg-shaday-red text-white shadow-md' : 'text-shaday-muted hover:bg-white/5 hover:text-white'}`}
+            className={`text-left px-4 py-3 rounded-xl text-sm transition-all whitespace-nowrap shrink-0 h-[46px] md:h-auto flex items-center md:block ${abaAtual === 'produtos' ? 'bg-shaday-red text-zinc-950 font-bold shadow-md' : 'text-shaday-muted font-medium hover:bg-white/5 hover:text-white'}`}
           >
             Cardápio
           </button>
 
           <button 
             onClick={() => setAbaAtual('promocoes')}
-            className={`text-left px-4 py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap shrink-0 h-[46px] md:h-auto flex items-center md:block ${abaAtual === 'promocoes' ? 'bg-shaday-red text-white shadow-md' : 'text-shaday-muted hover:bg-white/5 hover:text-white'}`}
+            className={`text-left px-4 py-3 rounded-xl text-sm transition-all whitespace-nowrap shrink-0 h-[46px] md:h-auto flex items-center md:block ${abaAtual === 'promocoes' ? 'bg-shaday-red text-zinc-950 font-bold shadow-md' : 'text-shaday-muted font-medium hover:bg-white/5 hover:text-white'}`}
           >
             Promoções
           </button>
 
           <button 
             onClick={() => setAbaAtual('ajustes')}
-            className={`text-left px-4 py-3 rounded-xl text-sm font-medium transition-all whitespace-nowrap shrink-0 h-[46px] md:h-auto flex items-center md:block ${abaAtual === 'ajustes' ? 'bg-shaday-red text-white shadow-md' : 'text-shaday-muted hover:bg-white/5 hover:text-white'}`}
+            className={`text-left px-4 py-3 rounded-xl text-sm transition-all whitespace-nowrap shrink-0 h-[46px] md:h-auto flex items-center md:block ${abaAtual === 'ajustes' ? 'bg-shaday-red text-zinc-950 font-bold shadow-md' : 'text-shaday-muted font-medium hover:bg-white/5 hover:text-white'}`}
           >
             Ajustes
           </button>
