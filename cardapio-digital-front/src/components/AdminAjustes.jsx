@@ -113,7 +113,7 @@ export default function AdminAjustes() {
                 type="text"
                 value={titularPix}
                 onChange={(e) => setTitularPix(e.target.value)}
-                placeholder="Ex: Maria da Silva"
+                placeholder="Ex: Brasa & Burgers"
                 className="w-full bg-[#121212] border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-shaday-red text-sm transition-colors"
               />
             </div>
@@ -133,7 +133,7 @@ export default function AdminAjustes() {
           <button
             type="submit"
             disabled={salvando}
-            className="bg-shaday-red hover:bg-red-700 text-white px-6 py-3 rounded-xl font-bold text-sm transition-colors self-end disabled:opacity-50 h-[46px] mt-2"
+            className="bg-shaday-red hover:bg-amber-400 text-zinc-950 px-6 py-3 rounded-xl font-bold text-sm transition-colors self-end disabled:opacity-50 h-[46px] mt-2"
           >
             {salvando ? 'A Salvar...' : 'Salvar'}
           </button>

@@ -135,7 +135,7 @@ export default function AdminTaxas() {
           </div>
           <button 
             type="submit"
-            className="w-full sm:w-auto bg-shaday-red text-white px-6 py-3 rounded-xl font-bold hover:bg-red-700 transition-colors h-[50px]"
+            className="w-full sm:w-auto bg-shaday-red text-zinc-950 px-6 py-3 rounded-xl font-bold hover:bg-amber-400 transition-colors h-[50px]"
             disabled={!novoNome || !novaTaxa}
           >
             Adicionar

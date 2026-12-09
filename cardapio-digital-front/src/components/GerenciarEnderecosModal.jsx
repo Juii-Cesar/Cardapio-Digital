@@ -23,6 +23,7 @@ export default function GerenciarEnderecosModal({ onClose, onUpdate }) {
       setEnderecos(resEnderecos.data);
       setBairros(resBairros.data);
     } catch (error) {
+      console.error("Erro ao carregar dados:", error);
       toast.error("Erro ao carregar dados.");
     } finally {
       setLoading(false);
@@ -30,7 +31,10 @@ export default function GerenciarEnderecosModal({ onClose, onUpdate }) {
   };
 
   useEffect(() => {
-    carregarDados();
+    const timer = setTimeout(() => {
+      carregarDados();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const executarRemocao = async (id, toastId) => {
@@ -44,6 +48,7 @@ export default function GerenciarEnderecosModal({ onClose, onUpdate }) {
       carregarDados();
       onUpdate(); 
     } catch (error) {
+      console.error("Erro ao remover endereço:", error);
       toast.error("Erro ao remover endereço.");
     }
   };
@@ -61,7 +66,7 @@ export default function GerenciarEnderecosModal({ onClose, onUpdate }) {
           </button>
           <button 
             onClick={() => executarRemocao(id, t.id)} 
-            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-shaday-red text-white hover:bg-red-600 transition-colors shadow-md"
+            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-shaday-red text-zinc-950 hover:bg-amber-400 transition-colors shadow-md"
           >
             Remover
           </button>
@@ -95,6 +100,7 @@ export default function GerenciarEnderecosModal({ onClose, onUpdate }) {
       carregarDados();
       onUpdate(); 
     } catch (error) {
+      console.error("Erro ao atualizar endereço:", error);
       toast.error("Erro ao atualizar endereço.");
     }
   };
@@ -136,7 +142,7 @@ export default function GerenciarEnderecosModal({ onClose, onUpdate }) {
                           
                           <div className="flex justify-end gap-2 mt-2">
                             <button onClick={() => setEditingId(null)} className="px-3 py-1.5 rounded-lg text-xs font-bold text-white/60 hover:bg-white/10 border border-transparent hover:border-white/5 transition-colors">Cancelar</button>
-                            <button onClick={handleSaveEdit} className="px-3 py-1.5 rounded-lg text-xs font-bold bg-shaday-red text-white hover:bg-red-600 transition-colors shadow-sm">Salvar</button>
+                            <button onClick={handleSaveEdit} className="px-3 py-1.5 rounded-lg text-xs font-bold bg-shaday-red text-zinc-950 hover:bg-amber-400 transition-colors shadow-sm">Salvar</button>
                           </div>
                        </div>
                      ) : (

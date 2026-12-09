@@ -72,7 +72,7 @@ export default function AdminLogin() {
           <button 
             type="submit" 
             disabled={loading || !usuario || !senha}
-            className="w-full bg-shaday-red text-white py-3.5 rounded-xl font-bold hover:bg-red-700 transition-all mt-4 disabled:opacity-50 active:scale-[0.98]"
+            className="w-full bg-shaday-red text-zinc-950 py-3.5 rounded-xl font-bold hover:bg-amber-400 transition-all mt-4 disabled:opacity-50 active:scale-[0.98]"
           >
             {loading ? 'A verificar...' : 'Entrar no Sistema'}
           </button>

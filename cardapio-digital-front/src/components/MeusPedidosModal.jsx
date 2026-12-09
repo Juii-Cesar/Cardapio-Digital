@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 
 export default function MeusPedidosModal({ onClose }) {
@@ -11,24 +11,32 @@ export default function MeusPedidosModal({ onClose }) {
   const [translateY, setTranslateY] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
 
+  const onCloseRef = useRef(onClose);
   useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
-    window.history.pushState('modal-pedidos', '', window.location.pathname);
+  const fecharModal = () => {
+    if (window.history.state === 'modal-pedidos') {
+      window.history.back();
+    }
+    onCloseRef.current();
+  };
+
+  useEffect(() => {
+    if (window.history.state !== 'modal-pedidos') {
+      window.history.pushState('modal-pedidos', '', window.location.pathname);
+    }
 
     const handlePopState = () => {
-      onClose();
+      onCloseRef.current();
     };
 
     window.addEventListener('popstate', handlePopState);
-
     return () => {
       window.removeEventListener('popstate', handlePopState);
-
-      if (window.history.state === 'modal-pedidos') {
-        window.history.back();
-      }
     };
-  }, [onClose]);
+  }, []);
 
   const handleTouchStart = (e) => {
     setTouchStartY(e.touches[0].clientY);
@@ -50,7 +58,7 @@ export default function MeusPedidosModal({ onClose }) {
     setIsDragging(false);
 
     if (translateY > 120) {
-      onClose();
+      fecharModal();
     } else {
       setTranslateY(0);
     }
@@ -105,7 +113,7 @@ export default function MeusPedidosModal({ onClose }) {
 
   return (
     <div 
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      onClick={(e) => { if (e.target === e.currentTarget) fecharModal(); }}
       className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4 animate-fade-in"
     >
       <div 
@@ -132,8 +140,8 @@ export default function MeusPedidosModal({ onClose }) {
               <p className="text-shaday-muted text-xs mt-1">Acompanhe o status em tempo real</p>
             </div>
             <button 
-              onClick={onClose} 
-              className="bg-white/5 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-shaday-red transition-colors border border-white/10"
+              onClick={fecharModal} 
+              className="bg-white/5 text-white w-8 h-8 rounded-full flex items-center justify-center hover:bg-shaday-red hover:text-zinc-950 transition-colors border border-white/10"
             >
               ✕
             </button>
@@ -145,7 +153,7 @@ export default function MeusPedidosModal({ onClose }) {
           {!cliente ? (
              <div className="text-center mt-10 flex flex-col items-center gap-3">
                <p className="text-white font-medium">Faça login para ver os seus pedidos.</p>
-               <button onClick={onClose} className="mt-2 text-shaday-red text-sm hover:underline">Fechar e Entrar</button>
+               <button onClick={fecharModal} className="mt-2 text-shaday-red text-sm hover:underline">Fechar e Entrar</button>
              </div>
           ) : loading ? (
             <p className="text-center text-shaday-muted mt-10">A carregar os seus pedidos...</p>
@@ -165,7 +173,7 @@ export default function MeusPedidosModal({ onClose }) {
               obsLimpa = obsLimpa.replace(/\[PAGAMENTO:.*?\]/g, '').trim();
 
               return (
-                <div key={pedido.id_pedido} className={`shrink-0 bg-[#121212] border rounded-xl p-5 relative overflow-hidden transition-colors ${isConcluido || isCancelado ? 'border-white/5 opacity-70' : 'border-shaday-red/30 shadow-[0_0_15px_rgba(239,68,68,0.1)]'}`}>
+                <div key={pedido.id_pedido} className={`shrink-0 bg-[#121212] border rounded-xl p-5 relative overflow-hidden transition-colors ${isConcluido || isCancelado ? 'border-white/5 opacity-70' : 'border-shaday-red/30 shadow-[0_0_15px_rgba(245,158,11,0.12)]'}`}>
                   
                   <div className="flex justify-between items-start mb-6">
                     <div>
@@ -201,7 +209,7 @@ export default function MeusPedidosModal({ onClose }) {
                           
                           return (
                             <div key={idx} className="flex flex-col items-center gap-2">
-                              <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all duration-300 ${isAtiva ? 'bg-shaday-red border-shaday-red text-white' : 'bg-[#121212] border-white/20 text-white/30'} ${isAtual && !isConcluido ? 'ring-4 ring-shaday-red/20 shadow-[0_0_10px_rgba(239,68,68,0.5)]' : ''}`}>
+                              <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all duration-300 ${isAtiva ? 'bg-shaday-red border-shaday-red text-zinc-950' : 'bg-[#121212] border-white/20 text-white/30'} ${isAtual && !isConcluido ? 'ring-4 ring-shaday-red/20 shadow-[0_0_10px_rgba(245,158,11,0.5)]' : ''}`}>
                                 {isAtiva ? '✓' : idx + 1}
                               </div>
                               <span className={`text-[10px] sm:text-xs font-medium whitespace-nowrap ${isAtiva ? 'text-white' : 'text-white/40'}`}>

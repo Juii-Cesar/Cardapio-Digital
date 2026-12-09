@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 
@@ -14,7 +14,7 @@ export default function AdminPromocoes() {
   const [editandoId, setEditandoId] = useState(null);
   const [modalExclusao, setModalExclusao] = useState({ isOpen: false, id: null, nome: '' });
 
-  const carregarDados = useCallback(async () => {
+  const carregarDados = async () => {
     try {
       const [resPromos, resProdutos] = await Promise.all([
         axios.get(`${import.meta.env.VITE_API_URL}/api/promo`).catch(() => ({ data: [] })),
@@ -25,14 +25,24 @@ export default function AdminPromocoes() {
     } catch (error) {
       console.error("Erro ao carregar dados:", error);
       toast.error("Erro ao carregar os dados.");
-    } finally {
-      setLoading(false);
     }
-  }, []);
+  };
 
   useEffect(() => {
-    carregarDados();
-  }, [carregarDados]);
+    Promise.all([
+      axios.get(`${import.meta.env.VITE_API_URL}/api/promo`).catch(() => ({ data: [] })),
+      axios.get(`${import.meta.env.VITE_API_URL}/api/produtos`)
+    ])
+      .then(([resPromos, resProdutos]) => {
+        setPromocoes(resPromos.data);
+        setProdutosDisponiveis(resProdutos.data);
+      })
+      .catch((error) => {
+        console.error("Erro ao carregar dados:", error);
+        toast.error("Erro ao carregar os dados.");
+      })
+      .finally(() => setLoading(false));
+  }, []);
 
   const handleCheckbox = (produtoId) => {
     setProdutosSelecionados(prev => 
@@ -201,7 +211,7 @@ export default function AdminPromocoes() {
                         isSelected ? 'bg-shaday-red border-shaday-red' : 'border-white/20 bg-black/20'
                       }`}>
                         {isSelected && (
-                          <svg className="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <svg className="w-3.5 h-3.5 text-zinc-950" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
                           </svg>
                         )}
@@ -228,7 +238,7 @@ export default function AdminPromocoes() {
           </div>
 
           <div className="flex gap-2 h-[50px] mt-2">
-            <button type="submit" disabled={!nome || !preco} className="flex-1 bg-shaday-red text-white rounded-xl font-bold hover:bg-red-700 transition-colors disabled:opacity-50">
+            <button type="submit" disabled={!nome || !preco} className="flex-1 bg-shaday-red text-zinc-950 rounded-xl font-bold hover:bg-amber-400 transition-colors disabled:opacity-50">
               {editandoId ? 'Salvar Promoção' : 'Criar Promoção'}
             </button>
             {editandoId && (
@@ -285,7 +295,7 @@ export default function AdminPromocoes() {
                   </button>
                   <button 
                     onClick={() => setModalExclusao({ isOpen: true, id: promo.id, nome: promo.nome })}
-                    className="p-1.5 bg-white/5 hover:bg-shaday-red text-white/70 hover:text-white rounded transition-colors border border-white/10 flex items-center justify-center"
+                    className="p-1.5 bg-white/5 hover:bg-shaday-red text-white/70 hover:text-zinc-950 rounded transition-colors border border-white/10 flex items-center justify-center"
                     title="Eliminar Promoção"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -317,7 +327,7 @@ export default function AdminPromocoes() {
               <button onClick={() => setModalExclusao({ isOpen: false, id: null, nome: '' })} className="flex-1 py-3 rounded-xl font-bold text-white bg-white/5 hover:bg-white/10 transition-colors border border-white/10">
                 Cancelar
               </button>
-              <button onClick={confirmarExclusao} className="flex-1 py-3 rounded-xl font-bold text-white bg-shaday-red hover:bg-red-700 transition-colors">
+              <button onClick={confirmarExclusao} className="flex-1 py-3 rounded-xl font-bold text-zinc-950 bg-shaday-red hover:bg-amber-400 transition-colors">
                 Remover
               </button>
             </div>

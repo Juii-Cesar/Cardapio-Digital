@@ -48,7 +48,7 @@ export default function CustomSelect({ value, onChange, options, placeholder, cl
                 }}
                 className={`px-4 py-3 text-sm cursor-pointer transition-colors border-l-2 ${
                   value == opt.value 
-                    ? 'bg-shaday-red/10 text-white border-shaday-red font-bold' 
+                    ? 'bg-shaday-red/15 text-shaday-red border-shaday-red font-bold' 
                     : 'text-white/80 border-transparent hover:bg-white/5 hover:text-white'
                 }`}
               >

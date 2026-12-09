@@ -74,7 +74,7 @@ export default function ClientHome() {
   return (
     <div className="min-h-screen bg-shaday-bg text-shaday-text font-sans mx-auto max-w-md shadow-2xl relative">
       <header className="sticky top-0 z-50 bg-shaday-bg border-b border-shaday-card px-4 py-3 flex items-center justify-between">
-        <img src={logoImg} alt="Logo Sushi Shaday" className="h-12 w-auto object-contain" />
+        <img src={logoImg} alt="Logo Brasa & Burgers" className="h-12 w-auto object-contain" />
         
         <div className="flex gap-2 items-center">
           
@@ -87,15 +87,15 @@ export default function ClientHome() {
               }}
               className={`text-xs font-bold px-3 py-1.5 rounded-full border transition-all flex items-center gap-1.5 ${
                 lembretePix
-                  ? 'bg-shaday-red text-white border-shaday-red shadow-[0_0_12px_rgba(239,68,68,0.6)]'
-                  : 'text-shaday-red bg-shaday-red/10 border-shaday-red/20 hover:bg-shaday-red hover:text-white'
+                  ? 'bg-shaday-red text-zinc-950 border-shaday-red shadow-[0_0_12px_rgba(245,158,11,0.6)]'
+                  : 'text-shaday-red bg-shaday-red/10 border-shaday-red/20 hover:bg-shaday-red hover:text-zinc-950'
               }`}
             >
               Pedidos
               {lembretePix && (
                 <span className="flex h-2 w-2 relative">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-white"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-zinc-950 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-zinc-950"></span>
                 </span>
               )}
             </button>
@@ -103,7 +103,7 @@ export default function ClientHome() {
             {lembretePix && (
               <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 bg-white text-black text-[10px] font-bold px-3 py-1.5 rounded-lg shadow-xl whitespace-nowrap animate-bounce z-50 flex flex-col items-center">
                 <div className="absolute -top-1 w-2 h-2 bg-white rotate-45"></div>
-                <span className="relative z-10 text-shaday-red uppercase tracking-wider mb-0.5">Falta um detalhe!</span>
+                <span className="relative z-10 text-amber-600 uppercase tracking-wider mb-0.5">Falta um detalhe!</span>
                 <span className="relative z-10 text-black/70 font-medium">Envie o comprovante.</span>
               </div>
             )}
@@ -111,7 +111,7 @@ export default function ClientHome() {
 
           {clienteLogado ? (
             <div className="flex items-center bg-[#121212] border border-white/10 rounded-full p-1 pr-4 shadow-sm">
-              <div className="w-8 h-8 rounded-full bg-shaday-red flex items-center justify-center text-white font-bold text-sm mr-2 shadow-inner">
+              <div className="w-8 h-8 rounded-full bg-shaday-red flex items-center justify-center text-zinc-950 font-bold text-sm mr-2 shadow-inner">
                 {clienteLogado.nome.charAt(0).toUpperCase()}
               </div>
               <div className="flex flex-col mr-4">
@@ -140,7 +140,7 @@ export default function ClientHome() {
           ) : (
             <button 
               onClick={() => setShowAuthModal(true)}
-              className="text-sm font-medium text-shaday-red border border-shaday-red px-4 py-1.5 rounded-full hover:bg-shaday-red hover:text-white transition-colors"
+              className="text-sm font-bold text-shaday-red border border-shaday-red px-4 py-1.5 rounded-full hover:bg-shaday-red hover:text-zinc-950 transition-colors"
             >
               Entrar
             </button>
@@ -149,7 +149,7 @@ export default function ClientHome() {
       </header>
 
       {!lojaAberta && (
-        <div className="bg-shaday-red text-white text-center py-2.5 px-4 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 z-40 relative shadow-md">
+        <div className="bg-shaday-red text-zinc-950 text-center py-2.5 px-4 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 z-40 relative shadow-md">
           Estamos fechados no momento.
         </div>
       )}
@@ -160,10 +160,10 @@ export default function ClientHome() {
             <button
               key={cat.id}
               onClick={() => setCategoriaAtiva(cat.id)}
-              className={`whitespace-nowrap px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
+              className={`whitespace-nowrap px-4 py-1.5 rounded-full text-sm transition-all ${
                 categoriaAtiva === cat.id
-                  ? 'bg-shaday-red text-white shadow-md'
-                  : 'bg-shaday-card text-shaday-muted hover:text-white'
+                  ? 'bg-shaday-red text-zinc-950 font-bold shadow-md'
+                  : 'bg-shaday-card text-shaday-muted font-medium hover:text-white'
               }`}
             >
               {cat.nome}
@@ -196,7 +196,7 @@ export default function ClientHome() {
               className="w-full flex bg-shaday-card rounded-xl p-3 gap-4 shadow-sm border border-white/5 active:scale-[0.98] transition-transform cursor-pointer relative overflow-hidden hover:border-white/10"
             >
               {isAbaPromo && (
-                <div className="absolute top-0 left-0 w-1 h-full bg-yellow-500"></div>
+                <div className="absolute top-0 left-0 w-1 h-full bg-orange-500"></div>
               )}
               
               <div className="flex-1 min-w-0 flex flex-col justify-center pl-1">
