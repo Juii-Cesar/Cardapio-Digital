@@ -2,12 +2,15 @@ import { useState, useEffect, useRef } from 'react';
 import logoImg from '../assets/logo.png';
 import { useCart } from '../contexts/CartContext';
 
-export default function ProdutoModal({ produto, onClose }) {
-  const { addToCart } = useCart();
+export default function ProdutoModal({ produto, onClose, editItem = null, editIndex = null }) {
+  const { addToCart, updateCartItem } = useCart();
 
-  const [quantidade, setQuantidade] = useState(1);
-  const [ingredientesRemovidos, setIngredientesRemovidos] = useState([]);
-  const [observacao, setObservacao] = useState('');
+  const [quantidade, setQuantidade] = useState(editItem ? editItem.quantidade : 1);
+  const [variacaoSelecionada, setVariacaoSelecionada] = useState(editItem ? editItem.variacao || null : null);
+  const [ingredientesRemovidos, setIngredientesRemovidos] = useState(
+    editItem ? editItem.ingredientesRemovidos || [] : []
+  );
+  const [observacao, setObservacao] = useState(editItem ? editItem.observacao || '' : '');
 
   const [touchStartY, setTouchStartY] = useState(0);
   const [translateY, setTranslateY] = useState(0);
@@ -44,7 +47,17 @@ export default function ProdutoModal({ produto, onClose }) {
 
   if (!produto) return null;
 
-  const precoTotal = (Number(produto.preco) * quantidade).toFixed(2).replace('.', ',');
+  const variacoesAtivas = Array.isArray(produto.variacoes)
+    ? produto.variacoes.filter(v => v.ativo !== false)
+    : [];
+
+  const adicionalVariacao = variacaoSelecionada
+    ? Number(variacaoSelecionada.preco_adicional || 0)
+    : 0;
+
+  const precoUnitario = Number(produto.preco) + adicionalVariacao;
+  const precoTotalNumerico = precoUnitario * quantidade;
+  const precoTotal = precoTotalNumerico.toFixed(2).replace('.', ',');
 
   const toggleIngrediente = (nomeIngrediente) => {
     setIngredientesRemovidos((prev) => 
@@ -54,16 +67,27 @@ export default function ProdutoModal({ produto, onClose }) {
     );
   };
 
-  const handleAdicionar = () => {
+  const handleSalvarItem = () => {
+    const nomeBase = produto.nomeOriginal || produto.nome;
     const itemCarrinho = {
       ...produto,
+      nome: variacaoSelecionada ? `${nomeBase} (${variacaoSelecionada.nome})` : nomeBase,
+      nomeOriginal: nomeBase,
+      variacao: variacaoSelecionada || null,
+      variacao_nome: variacaoSelecionada ? variacaoSelecionada.nome : null,
+      id_variacao: variacaoSelecionada ? variacaoSelecionada.id : null,
+      precoUnitario,
       quantidade,
       ingredientesRemovidos,
       observacao,
-      precoTotal: Number(produto.preco) * quantidade
+      precoTotal: precoTotalNumerico
     };
 
-    addToCart(itemCarrinho);
+    if (editIndex !== null && editIndex !== undefined) {
+      updateCartItem(editIndex, itemCarrinho);
+    } else {
+      addToCart(itemCarrinho);
+    }
     fecharModal();
   };
 
@@ -124,18 +148,96 @@ export default function ProdutoModal({ produto, onClose }) {
           </button>
 
           <img 
-            src={produto.url_img_produto || logoImg} 
+            src={produto.url_img_produto || produto.url_img || logoImg} 
             alt={produto.nome} 
-            className={`w-full h-full pointer-events-none ${produto.url_img_produto ? 'object-cover' : 'object-contain p-8 opacity-50'}`}
+            className={`w-full h-full pointer-events-none ${(produto.url_img_produto || produto.url_img) ? 'object-cover' : 'object-contain p-8 opacity-50'}`}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-shaday-bg to-transparent pointer-events-none"></div>
         </div>
 
         <div className="p-5 flex-1 overflow-y-auto [&::-webkit-scrollbar]:hidden pt-6 sm:pt-5">
-          <h2 className="text-2xl font-bold text-white mb-2">{produto.nome}</h2>
-          <p className="text-shaday-muted text-sm mb-6 leading-relaxed">
+          <h2 className="text-2xl font-bold text-white mb-1">{produto.nomeOriginal || produto.nome}</h2>
+          <p className="text-shaday-muted text-sm mb-3 leading-relaxed">
             {produto.descricao}
           </p>
+          <p className="text-shaday-red font-bold text-sm mb-6">
+            {variacoesAtivas.length > 0 ? 'A partir de ' : ''}R$ {Number(produto.preco).toFixed(2).replace('.', ',')}
+          </p>
+
+          {variacoesAtivas.length > 0 && (
+            <div className="mb-6">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-white font-semibold text-sm">Do tamanho da sua fome</h3>
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-white/10 text-white/70">
+                  1 / 1
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setVariacaoSelecionada(null)}
+                  className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${
+                    variacaoSelecionada === null
+                      ? 'bg-shaday-red/10 border-shaday-red'
+                      : 'bg-shaday-card border-white/10 hover:border-white/20'
+                  }`}
+                >
+                  <div>
+                    <p className="text-white font-semibold text-sm">Padrão</p>
+                    <p className="text-shaday-muted text-xs mt-0.5">Tamanho tradicional do cardápio</p>
+                  </div>
+                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                    variacaoSelecionada === null ? 'border-shaday-red' : 'border-white/30'
+                  }`}>
+                    {variacaoSelecionada === null && (
+                      <div className="w-2.5 h-2.5 rounded-full bg-shaday-red"></div>
+                    )}
+                  </div>
+                </button>
+
+                {variacoesAtivas.map((variacao, idx) => {
+                  const isSelected = variacaoSelecionada
+                    ? (variacao.id ? variacaoSelecionada.id === variacao.id : variacaoSelecionada.nome === variacao.nome)
+                    : false;
+                  const valorAdicional = Number(variacao.preco_adicional || 0);
+
+                  return (
+                    <button
+                      key={variacao.id || idx}
+                      type="button"
+                      onClick={() => setVariacaoSelecionada(variacao)}
+                      className={`w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${
+                        isSelected
+                          ? 'bg-shaday-red/10 border-shaday-red'
+                          : 'bg-shaday-card border-white/10 hover:border-white/20'
+                      }`}
+                    >
+                      <div className="flex-1 min-w-0">
+                        <p className="text-white font-semibold text-sm">{variacao.nome}</p>
+                        {variacao.descricao && (
+                          <p className="text-shaday-muted text-xs mt-0.5 leading-relaxed">
+                            {variacao.descricao}
+                          </p>
+                        )}
+                        <p className="text-shaday-red font-bold text-xs mt-1.5">
+                          + R$ {valorAdicional.toFixed(2).replace('.', ',')}
+                        </p>
+                      </div>
+
+                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                        isSelected ? 'border-shaday-red' : 'border-white/30'
+                      }`}>
+                        {isSelected && (
+                          <div className="w-2.5 h-2.5 rounded-full bg-shaday-red"></div>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {produto.ingredientes && produto.ingredientes.length > 0 && (
             <div className="mb-6">
@@ -144,6 +246,7 @@ export default function ProdutoModal({ produto, onClose }) {
                 {produto.ingredientes.map((ing) => (
                   <button
                     key={ing.id}
+                    type="button"
                     onClick={() => toggleIngrediente(ing.nome)}
                     className={`px-4 py-2 rounded-lg text-sm transition-colors border ${
                       ingredientesRemovidos.includes(ing.nome)
@@ -173,22 +276,25 @@ export default function ProdutoModal({ produto, onClose }) {
         <div className="p-4 bg-shaday-card border-t border-white/5 flex gap-4 items-center shrink-0">
           <div className="flex items-center bg-shaday-bg rounded-lg border border-white/10">
             <button 
+              type="button"
               onClick={() => setQuantidade(Math.max(1, quantidade - 1))}
               className="w-10 h-12 flex items-center justify-center text-white text-lg hover:text-shaday-red disabled:opacity-50"
               disabled={quantidade <= 1}
             >-</button>
             <span className="w-8 text-center text-white font-medium">{quantidade}</span>
             <button 
+              type="button"
               onClick={() => setQuantidade(quantidade + 1)}
               className="w-10 h-12 flex items-center justify-center text-white text-lg hover:text-shaday-red"
             >+</button>
           </div>
 
           <button 
-            onClick={handleAdicionar}
+            type="button"
+            onClick={handleSalvarItem}
             className="flex-1 bg-shaday-red text-zinc-950 h-12 rounded-lg font-bold flex items-center justify-between px-4 hover:bg-amber-400 active:scale-[0.98] transition-all"
           >
-            <span>Adicionar</span>
+            <span>{editIndex !== null ? 'Salvar alterações' : 'Adicionar'}</span>
             <span>R$ {precoTotal}</span>
           </button>
         </div>

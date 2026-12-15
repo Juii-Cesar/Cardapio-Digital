@@ -4,6 +4,7 @@ import { useCart } from '../contexts/CartContext';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import AuthModal from '../components/AuthModal';
+import ProdutoModal from '../components/ProdutoModal';
 import trashIcon from '../assets/trash.webp'; 
 import GerenciarEnderecosModal from '../components/GerenciarEnderecosModal';
 import CustomSelect from '../components/CustomSelect';
@@ -25,6 +26,7 @@ export default function Checkout() {
   const [usarNovoEndereco, setUsarNovoEndereco] = useState(true);
   const [observacaoGeral, setObservacaoGeral] = useState('');
 
+  const [itemEditando, setItemEditando] = useState(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showGerenciarModal, setShowGerenciarModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -129,12 +131,27 @@ export default function Checkout() {
 
     try {
       const itensFormatados = cartItems.map(item => {
+        const obsPartes = [];
+        if (item.ingredientesRemovidos?.length) {
+          obsPartes.push(`Sem: ${item.ingredientesRemovidos.join(', ')}`);
+        }
+        if (item.observacao) {
+          obsPartes.push(item.observacao);
+        }
+
         const payloadItem = {
           quantidade: item.quantidade,
-          observacao: item.observacao || (item.ingredientesRemovidos?.length ? `Sem: ${item.ingredientesRemovidos.join(', ')}` : '')
+          observacao: obsPartes.join(' | ')
         };
-        if (item.isPromo) payloadItem.id_promo = item.id;
-        else payloadItem.id_produto = item.id;
+
+        if (item.isPromo) {
+          payloadItem.id_promo = item.id;
+        } else {
+          payloadItem.id_produto = item.id;
+          if (item.id_variacao) payloadItem.id_variacao = item.id_variacao;
+          if (item.variacao_nome) payloadItem.variacao_nome = item.variacao_nome;
+        }
+
         return payloadItem;
       });
 
@@ -225,13 +242,27 @@ export default function Checkout() {
                 </div>
                 <div className="flex flex-col items-end gap-2 shrink-0">
                   <span className="text-white font-medium text-sm">R$ {item.precoTotal.toFixed(2).replace('.', ',')}</span>
-                  <button 
-                    onClick={() => removeFromCart(index)} 
-                    className="p-2 bg-white/5 hover:bg-shaday-red/20 rounded-lg transition-colors border border-white/5"
-                    title="Remover item"
-                  >
-                    <img src={trashIcon} alt="Remover" className="w-4 h-4 invert opacity-70 hover:opacity-100" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button 
+                      type="button"
+                      onClick={() => setItemEditando({ item, index })} 
+                      className="p-2 bg-white/5 hover:bg-shaday-red/20 text-white/70 hover:text-shaday-red rounded-lg transition-colors border border-white/5"
+                      title="Editar item"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                      </svg>
+                    </button>
+                    <button 
+                      type="button"
+                      onClick={() => removeFromCart(index)} 
+                      className="p-2 bg-white/5 hover:bg-shaday-red/20 rounded-lg transition-colors border border-white/5"
+                      title="Remover item"
+                    >
+                      <img src={trashIcon} alt="Remover" className="w-4 h-4 invert opacity-70 hover:opacity-100" />
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -432,6 +463,15 @@ export default function Checkout() {
           </button>
         </div>
       </div>
+
+      {itemEditando && (
+        <ProdutoModal
+          produto={itemEditando.item}
+          editItem={itemEditando.item}
+          editIndex={itemEditando.index}
+          onClose={() => setItemEditando(null)}
+        />
+      )}
 
       {showAuthModal && (
         <AuthModal 

@@ -1,18 +1,44 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 
+const DRAFT_KEY = 'rascunho_cadastro';
+const MIN_SENHA = 6;
+
+const lerRascunho = () => {
+  try {
+    const salvo = localStorage.getItem(DRAFT_KEY);
+    return salvo ? JSON.parse(salvo) : {};
+  } catch {
+    return {};
+  }
+};
+
 export default function AuthModal({ onClose, onSuccess }) {
+  const rascunhoInicial = lerRascunho();
+
   const [view, setView] = useState('login');
   const [loading, setLoading] = useState(false);
-  const [nome, setNome] = useState('');
-  const [tel, setTel] = useState('');
+  const [nome, setNome] = useState(rascunhoInicial.nome || '');
+  const [tel, setTel] = useState(rascunhoInicial.tel || '');
   const [senha, setSenha] = useState('');
   const [confirmaSenha, setConfirmaSenha] = useState('');
-  const [perguntaSecreta, setPerguntaSecreta] = useState('');
-  const [respostaSecreta, setRespostaSecreta] = useState('');
+  const [perguntaSecreta, setPerguntaSecreta] = useState(rascunhoInicial.perguntaSecreta || '');
+  const [respostaSecreta, setRespostaSecreta] = useState(rascunhoInicial.respostaSecreta || '');
   const [perguntaRecuperada, setPerguntaRecuperada] = useState('');
   const [touchStartY, setTouchStartY] = useState(0);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({ nome, tel, perguntaSecreta, respostaSecreta })
+      );
+    } catch (error) {
+      console.error("Erro ao guardar rascunho de cadastro:", error);
+    }
+  }, [nome, tel, perguntaSecreta, respostaSecreta]);
+
   const handlePhoneChange = (e) => {
     let v = e.target.value.replace(/\D/g, '');
     if (v.length > 11) v = v.slice(0, 11);
@@ -22,6 +48,8 @@ export default function AuthModal({ onClose, onSuccess }) {
   };
 
   const limparTelefone = (telefoneFormatado) => telefoneFormatado.replace(/\D/g, '');
+  const limparRespostaSecreta = (texto) => texto.replace(/\s+/g, '');
+
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -46,21 +74,33 @@ export default function AuthModal({ onClose, onSuccess }) {
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    if (senha !== confirmaSenha) return toast.error("As senhas não coincidem!");
+    if (senha.length < MIN_SENHA) {
+      return toast.error(`A senha deve ter no mínimo ${MIN_SENHA} caracteres.`);
+    }
+    if (senha !== confirmaSenha) {
+      return toast.error("As senhas não coincidem!");
+    }
+
+    const respostaFormatada = limparRespostaSecreta(respostaSecreta);
+    if (!respostaFormatada) {
+      return toast.error("Preencha a resposta secreta.");
+    }
+
     setLoading(true);
 
     try {
       const res = await axios.post(`${import.meta.env.VITE_API_URL}/api/cliente/cadastro`, {
-        nome,
+        nome: nome.trim(),
         tel: limparTelefone(tel),
         senha,
         confirmaSenha,
-        perguntaSecreta,
-        respostaSecreta
+        perguntaSecreta: perguntaSecreta.trim(),
+        respostaSecreta: respostaFormatada
       });
 
       localStorage.setItem('token', res.data.token);
       localStorage.setItem('cliente', JSON.stringify(res.data.user));
+      localStorage.removeItem(DRAFT_KEY);
       
       toast.success("Conta criada com sucesso!");
       if (onSuccess) onSuccess(res.data.user);
@@ -80,6 +120,7 @@ export default function AuthModal({ onClose, onSuccess }) {
         tel: limparTelefone(tel)
       });
       setPerguntaRecuperada(res.data.pergunta_secreta);
+      setRespostaSecreta('');
       setView('forgot_reset');
     } catch (error) {
       toast.error(error.response?.data?.error || "Telefone não encontrado.");
@@ -90,19 +131,32 @@ export default function AuthModal({ onClose, onSuccess }) {
 
   const handleResetPassword = async (e) => {
     e.preventDefault();
-    if (senha !== confirmaSenha) return toast.error("As novas senhas não coincidem!");
+    if (senha.length < MIN_SENHA) {
+      return toast.error(`A nova senha deve ter no mínimo ${MIN_SENHA} caracteres.`);
+    }
+    if (senha !== confirmaSenha) {
+      return toast.error("As novas senhas não coincidem!");
+    }
+
+    const respostaFormatada = limparRespostaSecreta(respostaSecreta);
+    if (!respostaFormatada) {
+      return toast.error("Preencha a resposta secreta.");
+    }
+
     setLoading(true);
 
     try {
       await axios.post(`${import.meta.env.VITE_API_URL}/api/cliente/redefinir-senha`, {
         tel: limparTelefone(tel),
-        respostaSecreta,
+        respostaSecreta: respostaFormatada,
         novaSenha: senha,
         confirmaNovaSenha: confirmaSenha
       });
       
       toast.success("Senha alterada com sucesso! Faça login.");
-      setSenha(''); setConfirmaSenha(''); setRespostaSecreta('');
+      setSenha(''); 
+      setConfirmaSenha(''); 
+      setRespostaSecreta('');
       setView('login');
     } catch (error) {
       toast.error(error.response?.data?.error || "Erro ao redefinir senha.");
@@ -111,15 +165,19 @@ export default function AuthModal({ onClose, onSuccess }) {
     }
   };
 
+  const bloquearFechoExterno = view === 'register' || view === 'forgot_reset';
+
   return (
     <div 
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !bloquearFechoExterno) onClose();
+      }}
       className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4 animate-fade-in"
     >
       <div
         onTouchStart={(e) => setTouchStartY(e.touches[0].clientY)}
         onTouchEnd={(e) => {
-          if (e.changedTouches[0].clientY - touchStartY > 80) onClose();
+          if (e.changedTouches[0].clientY - touchStartY > 140) onClose();
         }}
         className="bg-shaday-bg w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 pt-8 shadow-2xl relative border border-shaday-card animate-slide-up max-h-[90vh] overflow-y-auto [&::-webkit-scrollbar]:hidden"
       >
@@ -155,7 +213,7 @@ export default function AuthModal({ onClose, onSuccess }) {
             </button>
 
             <p className="text-center text-sm text-shaday-muted mt-4">
-              Ainda não tem conta? <button type="button" onClick={() => { setView('register'); setSenha(''); }} className="text-white font-bold hover:text-shaday-red transition-colors">Criar agora</button>
+              Ainda não tem conta? <button type="button" onClick={() => { setView('register'); setSenha(''); setConfirmaSenha(''); }} className="text-white font-bold hover:text-shaday-red transition-colors">Criar agora</button>
             </p>
           </form>
         )}
@@ -179,12 +237,12 @@ export default function AuthModal({ onClose, onSuccess }) {
             
             <div className="flex gap-3">
               <div className="flex-1">
-                <label className="block text-sm text-shaday-muted mb-1 ml-1">Senha</label>
-                <input type="password" required value={senha} onChange={e => setSenha(e.target.value)} placeholder="••••••••" className="w-full bg-[#121212] border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-shaday-red" />
+                <label className="block text-sm text-shaday-muted mb-1 ml-1">Senha (mín. {MIN_SENHA})</label>
+                <input type="password" required minLength={MIN_SENHA} value={senha} onChange={e => setSenha(e.target.value)} placeholder="••••••••" className="w-full bg-[#121212] border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-shaday-red" />
               </div>
               <div className="flex-1">
                 <label className="block text-sm text-shaday-muted mb-1 ml-1">Confirmar</label>
-                <input type="password" required value={confirmaSenha} onChange={e => setConfirmaSenha(e.target.value)} placeholder="••••••••" className="w-full bg-[#121212] border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-shaday-red" />
+                <input type="password" required minLength={MIN_SENHA} value={confirmaSenha} onChange={e => setConfirmaSenha(e.target.value)} placeholder="••••••••" className="w-full bg-[#121212] border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-shaday-red" />
               </div>
             </div>
 
@@ -250,12 +308,12 @@ export default function AuthModal({ onClose, onSuccess }) {
             
             <div className="flex gap-3 mt-2">
               <div className="flex-1">
-                <label className="block text-sm text-shaday-muted mb-1 ml-1">Nova Senha</label>
-                <input type="password" required value={senha} onChange={e => setSenha(e.target.value)} placeholder="••••••••" className="w-full bg-[#121212] border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-shaday-red" />
+                <label className="block text-sm text-shaday-muted mb-1 ml-1">Nova Senha (mín. {MIN_SENHA})</label>
+                <input type="password" required minLength={MIN_SENHA} value={senha} onChange={e => setSenha(e.target.value)} placeholder="••••••••" className="w-full bg-[#121212] border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-shaday-red" />
               </div>
               <div className="flex-1">
                 <label className="block text-sm text-shaday-muted mb-1 ml-1">Confirmar</label>
-                <input type="password" required value={confirmaSenha} onChange={e => setConfirmaSenha(e.target.value)} placeholder="••••••••" className="w-full bg-[#121212] border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-shaday-red" />
+                <input type="password" required minLength={MIN_SENHA} value={confirmaSenha} onChange={e => setConfirmaSenha(e.target.value)} placeholder="••••••••" className="w-full bg-[#121212] border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-shaday-red" />
               </div>
             </div>
 

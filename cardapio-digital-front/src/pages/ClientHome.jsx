@@ -16,20 +16,20 @@ export default function ClientHome() {
   const [produtoSelecionado, setProdutoSelecionado] = useState(null);
   const [showMeusPedidos, setShowMeusPedidos] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [clienteLogado, setClienteLogado] = useState(null);
+  const [clienteLogado, setClienteLogado] = useState(() => {
+    try {
+      const clienteSalvo = localStorage.getItem('cliente');
+      return clienteSalvo ? JSON.parse(clienteSalvo) : null;
+    } catch {
+      return null;
+    }
+  });
   const [lojaAberta, setLojaAberta] = useState(true);
-  const [lembretePix, setLembretePix] = useState(false);
+  const [lembretePix, setLembretePix] = useState(
+    () => localStorage.getItem('lembretePix') === 'true'
+  );
 
   useEffect(() => {
-    const clienteSalvo = localStorage.getItem('cliente');
-    if (clienteSalvo) {
-      setClienteLogado(JSON.parse(clienteSalvo));
-    }
-    
-    if (localStorage.getItem('lembretePix') === 'true') {
-      setLembretePix(true);
-    }
-
     async function fetchData() {
       try {
         const [resCategorias, resProdutos, resPromos, resConfig] = await Promise.all([
@@ -39,12 +39,12 @@ export default function ClientHome() {
           axios.get(`${import.meta.env.VITE_API_URL}/api/loja/config`).catch(() => ({ data: { aberta: true } }))
         ]);
         
-        setLojaAberta(resConfig.data.aberta);
+        setLojaAberta(resConfig.data?.aberta ?? true);
         
-        const promosAtivas = resPromos.data;
+        const promosAtivas = Array.isArray(resPromos.data) ? resPromos.data : [];
         setPromos(promosAtivas);
         
-        let categoriasAtuais = resCategorias.data;
+        let categoriasAtuais = Array.isArray(resCategorias.data) ? resCategorias.data : [];
 
         if (promosAtivas.length > 0) {
           categoriasAtuais = [{ id: 'promocoes', nome: 'Promoções' }, ...categoriasAtuais];
@@ -56,7 +56,7 @@ export default function ClientHome() {
           setCategoriaAtiva(categoriasAtuais[0].id);
         }
         
-        setProdutos(resProdutos.data);
+        setProdutos(Array.isArray(resProdutos.data) ? resProdutos.data : []);
       } catch (error) {
         console.error("Erro ao carregar dados do cardápio:", error);
       } finally {
@@ -189,42 +189,52 @@ export default function ClientHome() {
           </>
 
         ) : itensParaExibir.length > 0 ? (
-          itensParaExibir.map((item) => (
-            <div 
-              key={item.id} 
-              onClick={() => setProdutoSelecionado(isAbaPromo ? { ...item, isPromo: true } : item)}
-              className="w-full flex bg-shaday-card rounded-xl p-3 gap-4 shadow-sm border border-white/5 active:scale-[0.98] transition-transform cursor-pointer relative overflow-hidden hover:border-white/10"
-            >
-              {isAbaPromo && (
-                <div className="absolute top-0 left-0 w-1 h-full bg-orange-500"></div>
-              )}
-              
-              <div className="flex-1 min-w-0 flex flex-col justify-center pl-1">
-                <h3 className="font-semibold text-shaday-text text-base truncate mb-1">
-                  {item.nome}
-                </h3>
-
-                <p className="text-shaday-muted text-xs line-clamp-2 leading-relaxed pr-2">
-                  {item.descricao || item.descriacao} 
-                </p>
-
-                {item.ingredientes && item.ingredientes.length > 0 && (
-                  <p className="text-white/70 text-sm line-clamp-2 mt-1 pr-2 italic">
-                    {item.ingredientes.map(i => i.nome).join(', ')}
-                  </p>
+          itensParaExibir.map((item) => {
+            const temVariacoes = !isAbaPromo && Array.isArray(item.variacoes) && item.variacoes.length > 0;
+            return (
+              <div 
+                key={item.id} 
+                onClick={() => setProdutoSelecionado(isAbaPromo ? { ...item, isPromo: true } : item)}
+                className="w-full flex bg-shaday-card rounded-xl p-3 gap-4 shadow-sm border border-white/5 active:scale-[0.98] transition-transform cursor-pointer relative overflow-hidden hover:border-white/10"
+              >
+                {isAbaPromo && (
+                  <div className="absolute top-0 left-0 w-1 h-full bg-orange-500"></div>
                 )}
+                
+                <div className="flex-1 min-w-0 flex flex-col justify-center pl-1">
+                  <h3 className="font-semibold text-shaday-text text-base truncate mb-1">
+                    {item.nome}
+                  </h3>
 
-                <span className="font-bold text-shaday-red mt-2">
-                  R$ {Number(item.preco).toFixed(2).replace('.', ',')}
-                </span>
+                  <p className="text-shaday-muted text-xs line-clamp-2 leading-relaxed pr-2">
+                    {item.descricao || item.descriacao} 
+                  </p>
+
+                  {item.ingredientes && item.ingredientes.length > 0 && (
+                    <p className="text-white/70 text-sm line-clamp-2 mt-1 pr-2 italic">
+                      {item.ingredientes.map(i => i.nome).join(', ')}
+                    </p>
+                  )}
+
+                  <div className="flex items-center gap-2 mt-2 flex-wrap">
+                    <span className="font-bold text-shaday-red text-sm">
+                      {temVariacoes ? 'A partir de ' : ''}R$ {Number(item.preco).toFixed(2).replace('.', ',')}
+                    </span>
+                    {temVariacoes && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/5 text-white/70 border border-white/10">
+                        +{item.variacoes.length} {item.variacoes.length === 1 ? 'opção' : 'opções'}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <img
+                  src={item.url_img_produto || item.url_img || logoImg}
+                  alt={item.nome}
+                  className="w-24 h-24 rounded-lg object-cover bg-black/50 shrink-0"
+                />
               </div>
-              <img
-                src={item.url_img_produto || item.url_img || logoImg}
-                alt={item.nome}
-                className="w-24 h-24 rounded-lg object-cover bg-black/50 shrink-0"
-              />
-            </div>
-          ))
+            );
+          })
         ) : (
           <div className="text-center mt-10">
             <p className="text-shaday-muted text-sm">
@@ -252,7 +262,7 @@ export default function ClientHome() {
         />
       )}
       
-      <CartBar />
+      <CartBar lojaAberta={lojaAberta} />
     </div>
   );
 }

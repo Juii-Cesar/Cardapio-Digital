@@ -11,6 +11,7 @@ export default function AdminProdutos() {
   const [preco, setPreco] = useState('');
   const [idCategoria, setIdCategoria] = useState('');
   const [ingredientes, setIngredientes] = useState(''); 
+  const [variacoes, setVariacoes] = useState([]);
   const [imagem, setImagem] = useState(null); 
   const [editandoId, setEditandoId] = useState(null);
   const [modalExclusao, setModalExclusao] = useState({ isOpen: false, id: null, nome: '' });
@@ -44,6 +45,20 @@ export default function AdminProdutos() {
     }
   };
 
+  const adicionarVariacao = () => {
+    setVariacoes(prev => [...prev, { nome: '', descricao: '', preco_adicional: '' }]);
+  };
+
+  const atualizarVariacao = (index, campo, valor) => {
+    setVariacoes(prev =>
+      prev.map((item, idx) => (idx === index ? { ...item, [campo]: valor } : item))
+    );
+  };
+
+  const removerVariacao = (index) => {
+    setVariacoes(prev => prev.filter((_, idx) => idx !== index));
+  };
+
   const iniciarEdicao = (produto) => {
     setEditandoId(produto.id);
     setNome(produto.nome);
@@ -57,6 +72,18 @@ export default function AdminProdutos() {
     } else {
       setIngredientes('');
     }
+
+    if (produto.variacoes && produto.variacoes.length > 0) {
+      setVariacoes(
+        produto.variacoes.map(v => ({
+          nome: v.nome || '',
+          descricao: v.descricao || '',
+          preco_adicional: String(v.preco_adicional ?? 0).replace('.', ',')
+        }))
+      );
+    } else {
+      setVariacoes([]);
+    }
     
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -67,6 +94,7 @@ export default function AdminProdutos() {
     setDescricao('');
     setPreco('');
     setIngredientes('');
+    setVariacoes([]);
     setImagem(null);
     const fileInput = document.getElementById('imagem-upload');
     if (fileInput) fileInput.value = '';
@@ -91,6 +119,16 @@ export default function AdminProdutos() {
         const ingredientesArray = ingredientes.split(',').map(i => i.trim()).filter(i => i);
         formData.append('ingredientes', JSON.stringify(ingredientesArray));
       }
+
+      const variacoesFormatadas = variacoes
+        .filter(v => v.nome && v.nome.trim() !== '')
+        .map(v => ({
+          nome: v.nome.trim(),
+          descricao: (v.descricao || '').trim(),
+          preco_adicional: Number(String(v.preco_adicional || '0').replace(',', '.')) || 0,
+          ativo: true
+        }));
+      formData.append('variacoes', JSON.stringify(variacoesFormatadas));
 
       if (imagem) {
         formData.append('imagem', imagem);
@@ -175,7 +213,7 @@ export default function AdminProdutos() {
             </div>
 
             <div className="w-full md:w-32">
-              <label className="block text-sm text-shaday-muted mb-1 ml-1">Preço (R$)</label>
+              <label className="block text-sm text-shaday-muted mb-1 ml-1">Preço Base (R$)</label>
               <input type="text" value={preco} onChange={(e) => setPreco(e.target.value)} placeholder="0,00" className="w-full bg-[#121212] border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-shaday-red" required />
             </div>
           </div>
@@ -201,18 +239,80 @@ export default function AdminProdutos() {
                 />
                 {editandoId && <p className="text-xs text-shaday-muted mt-2 ml-1">Deixe em branco para manter a imagem atual.</p>}
               </div>
-              
-              <div className="flex gap-2 mt-6 h-[50px]">
-                <button type="submit" disabled={!nome || !preco} className="flex-1 bg-shaday-red text-zinc-950 rounded-xl font-bold hover:bg-amber-400 transition-colors disabled:opacity-50">
-                  {editandoId ? 'Salvar Alterações' : 'Adicionar Produto'}
-                </button>
-                {editandoId && (
-                  <button type="button" onClick={cancelarEdicao} className="px-6 bg-white/10 text-white rounded-xl font-bold hover:bg-white/20 transition-colors">
-                    Cancelar
-                  </button>
-                )}
-              </div>
             </div>
+          </div>
+
+          <div className="bg-[#121212] border border-white/10 rounded-xl p-4 mt-1">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 className="text-sm font-bold text-white">Variações / Tamanhos (Opcional)</h3>
+                <p className="text-xs text-shaday-muted">Ex: Duplo (+R$ 3,00), Triplo (+R$ 6,00) sem precisar criar outro item no cardápio.</p>
+              </div>
+              <button
+                type="button"
+                onClick={adicionarVariacao}
+                className="text-xs font-bold px-3 py-2 rounded-lg bg-shaday-red/15 text-shaday-red border border-shaday-red/30 hover:bg-shaday-red hover:text-zinc-950 transition-colors shrink-0"
+              >
+                + Adicionar Opção
+              </button>
+            </div>
+
+            {variacoes.length > 0 && (
+              <div className="flex flex-col gap-3 mt-3">
+                {variacoes.map((variacao, index) => (
+                  <div key={index} className="grid grid-cols-1 md:grid-cols-12 gap-2 bg-black/30 p-3 rounded-lg border border-white/5 items-center">
+                    <div className="md:col-span-3">
+                      <input
+                        type="text"
+                        value={variacao.nome}
+                        onChange={(e) => atualizarVariacao(index, 'nome', e.target.value)}
+                        placeholder="Nome (Ex: Duplo)"
+                        className="w-full bg-[#121212] border border-white/10 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-shaday-red"
+                      />
+                    </div>
+                    <div className="md:col-span-2">
+                      <input
+                        type="text"
+                        value={variacao.preco_adicional}
+                        onChange={(e) => atualizarVariacao(index, 'preco_adicional', e.target.value)}
+                        placeholder="+ R$ 0,00"
+                        className="w-full bg-[#121212] border border-white/10 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-shaday-red"
+                      />
+                    </div>
+                    <div className="md:col-span-6">
+                      <input
+                        type="text"
+                        value={variacao.descricao}
+                        onChange={(e) => atualizarVariacao(index, 'descricao', e.target.value)}
+                        placeholder="Descrição (Ex: 2 carnes, 2 queijos cheddar, bacon...)"
+                        className="w-full bg-[#121212] border border-white/10 rounded-lg p-2.5 text-sm text-white focus:outline-none focus:border-shaday-red"
+                      />
+                    </div>
+                    <div className="md:col-span-1 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => removerVariacao(index)}
+                        className="w-9 h-9 rounded-lg bg-white/5 hover:bg-shaday-red text-white/70 hover:text-zinc-950 transition-colors flex items-center justify-center border border-white/10"
+                        title="Remover opção"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="flex gap-2 mt-2 h-[50px]">
+            <button type="submit" disabled={!nome || !preco} className="flex-1 bg-shaday-red text-zinc-950 rounded-xl font-bold hover:bg-amber-400 transition-colors disabled:opacity-50">
+              {editandoId ? 'Salvar Alterações' : 'Adicionar Produto'}
+            </button>
+            {editandoId && (
+              <button type="button" onClick={cancelarEdicao} className="px-6 bg-white/10 text-white rounded-xl font-bold hover:bg-white/20 transition-colors">
+                Cancelar
+              </button>
+            )}
           </div>
         </form>
       </div>
@@ -246,6 +346,12 @@ export default function AdminProdutos() {
                     <p className="text-white/70 text-sm mt-1.5 line-clamp-2 italic">
                       {produto.ingredientes.map(i => i.nome).join(', ')}
                     </p>
+                  )}
+
+                  {produto.variacoes && produto.variacoes.length > 0 && (
+                    <span className="inline-block w-fit mt-2 text-[11px] font-bold px-2 py-0.5 rounded bg-shaday-red/15 text-shaday-red border border-shaday-red/30">
+                      +{produto.variacoes.length} {produto.variacoes.length === 1 ? 'opção' : 'opções'}
+                    </span>
                   )}
                   
                   <div className="flex items-center justify-between mt-auto pt-3 border-t border-white/5">

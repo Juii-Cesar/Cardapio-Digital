@@ -2,7 +2,7 @@ import { useCart } from '../contexts/CartContext';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 
-export default function CartBar() {
+export default function CartBar({ lojaAberta = true }) {
   const { cartItems } = useCart();
   const navigate = useNavigate();
 
@@ -10,7 +10,6 @@ export default function CartBar() {
 
   const totalItens = cartItems.reduce((acc, item) => acc + item.quantidade, 0);
   const valorTotal = cartItems.reduce((acc, item) => acc + item.precoTotal, 0);
-  const lojaAberta = true; 
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 animate-slide-up bg-shaday-card border-t border-white/5 shadow-[0_-10px_30px_rgba(0,0,0,0.6)]">
